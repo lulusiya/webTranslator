@@ -309,6 +309,13 @@
         <h2>跳过规则</h2>
         <div class="grid">
           <div class="field full">${checkbox('ui.skipCode', ui.skipCode, '不翻译代码块（代码/命令行）')}</div>
+          ${wrapField('侧边目录 / 导航栏', select('ui.navMode', ui.navMode, [
+            { value: 'skip', label: '不翻译（推荐，避免条目变两行）' },
+            { value: 'append', label: '追加译文（保留原文）' },
+            { value: 'replace', label: '只显示译文（替换原文，不改变布局）' },
+          ]), {
+            hint: '自动识别 <nav>、role=navigation、目录/面包屑容器。目录栏空间窄，追加译文会把每个条目挤成两行。',
+          })}
           ${wrapField(
             '额外跳过的选择器',
             `<textarea data-setting="ui.skipSelectors" placeholder=".ad-banner, #footer, nav.main">${esc(

@@ -27,13 +27,18 @@
     return node;
   }
 
-  function hideOriginal(rec) {
+  function hideOriginal(rec, replaced) {
     const el = rec.el;
-    if (rec.origWrap && rec.origWrap.parentNode === el) return;
+    if (rec.origWrap && rec.origWrap.parentNode === el) {
+      if (replaced) rec.origWrap.setAttribute('data-tn-replaced', '1');
+      else rec.origWrap.removeAttribute('data-tn-replaced');
+      return;
+    }
     const wrap = document.createElement('span');
     wrap.setAttribute('data-tn-orig', '1');
     wrap.setAttribute('translate', 'no');
     wrap.className = 'tn-orig';
+    if (replaced) wrap.setAttribute('data-tn-replaced', '1');
     const moving = [];
     for (const child of Array.from(el.childNodes)) {
       if (child === rec.node) continue;
@@ -60,8 +65,9 @@
   function place(rec) {
     const el = rec.el;
     const node = ensureNode(rec);
-    if (mode === 'translationOnly') {
-      hideOriginal(rec);
+    // 「仅显示译文」全局模式，或这条记录自己的 replace 模式（侧边目录用）
+    if (mode === 'translationOnly' || rec.replace) {
+      hideOriginal(rec, !!rec.replace);
       if (node.parentNode !== el) el.appendChild(node);
       return;
     }
@@ -131,6 +137,7 @@
       records.set(el, rec);
     }
     if (opts.srcText) rec.srcText = opts.srcText;
+    if (opts.replace !== undefined) rec.replace = !!opts.replace;
     rec.text = text;
     const node = ensureNode(rec);
     node.classList.remove('tn-loading', 'tn-error');

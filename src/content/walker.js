@@ -61,6 +61,7 @@
   W.collect = function (root, opts = {}) {
     const out = [];
     const skipCode = opts.skipCode !== false;
+    const navMode = opts.navMode || 'skip';
     const selectors = parseSelectors(opts.skipSelectors);
 
     const shouldSkip = (el) => {
@@ -113,22 +114,47 @@
       return leftover.replace(/[\p{L}\p{N}]/gu, '').length <= 2 && leftover.replace(/[\p{L}\p{N}]/gu, '').length === leftover.trim().length;
     };
 
-    const visit = (el) => {
+    /**
+     * 是否只是「一个链接」：例如目录/导航里的 <li><a>…</a></li>。
+     * 这种情况不要拿 li 当段落（会多出一行），而是下钻到 a，让译文跟在链接后面或直接替换。
+     */
+    const isLinkOnly = (el) => {
+      let link = null;
+      for (const child of el.children) {
+        if (ALWAYS_SKIP.has(child.tagName)) continue;
+        if (child.tagName !== 'A') return false;
+        if (link) return false;
+        link = child;
+      }
+      if (!link) return false;
+      let leftover = '';
+      for (const n of el.childNodes) {
+        if (n === link) continue;
+        if (n.nodeType === 3) leftover += n.nodeValue;
+        else if (n.nodeType === 1 && !ALWAYS_SKIP.has(n.tagName)) return false;
+      }
+      return leftover.replace(/[\p{L}\p{N}]/gu, '').length === 0;
+    };
+
+    const visit = (el, inNav) => {
       if (el.nodeType !== 1) return;
       if (shouldSkip(el)) return;
+      const nav = inNav || W.isNavLike(el);
+      // 目录/导航栏：默认整个跳过
+      if (nav && navMode === 'skip') return;
 
-      if (isLeafBlock(el) && !isLinkList(el)) {
+      if (isLeafBlock(el) && !isLinkList(el) && !isLinkOnly(el)) {
         const text = W.extractText(el);
         if (U.worthTranslating(text)) {
           if (el.getClientRects().length === 0) {
             // 不可见（display:none / 折叠菜单等），跳过
             return;
           }
-          out.push({ el, text });
+          out.push({ el, text, nav });
         }
         return;
       }
-      for (const child of el.children) visit(child);
+      for (const child of el.children) visit(child, nav);
     };
 
     const start = root && root.nodeType === 1 ? root : document.body;
@@ -144,30 +170,52 @@
 
   /**
    * 取出元素里「人看到的文本」。
-   * 跳过代码/隐藏节点，<br> 保留为换行，行内节点用空格分隔以免粘连。
+   * 跳过代码/隐藏节点，<br> 保留为换行；相邻行内节点之间缺少空白时补一个空格
+   * （例如目录里的 <span>01</span><span>Introduction</span> 否则会拼成 01Introduction）。
    */
   W.extractText = function (el, opts = {}) {
     const skipCode = opts.skipCode !== false;
     let out = '';
+
+    const charClass = (ch) => {
+      if (!ch) return '';
+      if (ch >= '0' && ch <= '9') return 'num';
+      if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(ch)) return 'cjk';
+      if (/\p{L}/u.test(ch)) return 'latin';
+      return '';
+    };
+    const needSpace = (a, b) => {
+      const ca = charClass(a);
+      const cb = charClass(b);
+      if (!ca || !cb || ca === cb) return false;
+      // 只在「数字 / 拉丁 / 中日韩」交界处补空格，避免把被标签切开的单词拆开（eval<b>uation</b>）
+      return true;
+    };
+    const append = (s) => {
+      if (!s) return;
+      if (out && needSpace(out[out.length - 1], s[0])) out += ' ';
+      out += s;
+    };
+
     const walk = (node) => {
       for (const child of node.childNodes) {
         if (child.nodeType === 3) {
-          out += child.nodeValue;
+          append(child.nodeValue);
         } else if (child.nodeType === 1) {
           const tag = child.tagName;
           if (ALWAYS_SKIP.has(tag)) {
-            out += ' ';
+            append(' ');
             continue;
           }
           if (skipCode && CODE_SKIP.has(tag)) {
-            out += ' ';
+            append(' ');
             continue;
           }
           if (isOurNode(child)) continue;
           if (child.hasAttribute('data-tn-skip')) continue;
           if (child.getAttribute('aria-hidden') === 'true') continue;
           if (tag === 'BR') {
-            out += '\n';
+            append('\n');
             continue;
           }
           walk(child);
@@ -247,6 +295,26 @@
   };
   W.resetDisplayCache = function () {
     displayCache = new Map();
+  };
+
+  /** 是否属于「导航 / 目录栏」类容器 */
+  W.isNavLike = function (el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.tagName === 'NAV') return true;
+    const role = el.getAttribute('role');
+    if (role && role.toLowerCase() === 'navigation') return true;
+    if (el.tagName === 'ASIDE' && el.querySelector && el.querySelector('a[href^="#"]')) {
+      // 侧边栏里如果全是锚点链接，基本就是目录
+      const links = el.querySelectorAll('a');
+      let anchors = 0;
+      for (const a of links) if ((a.getAttribute('href') || '').startsWith('#')) anchors++;
+      if (links.length && anchors === links.length) return true;
+    }
+    const cls = typeof el.className === 'string' ? el.className : '';
+    const id = el.id || '';
+    const label = (id + ' ' + cls).trim().toLowerCase();
+    if (!label) return false;
+    return /(^|[\s_-])(toc|table-of-contents|tableofcontents|breadcrumbs?)([\s_-]|$)/.test(label);
   };
 
   W.isInline = function (el) {

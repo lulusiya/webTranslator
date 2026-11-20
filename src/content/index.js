@@ -117,6 +117,7 @@
     const raw = W.collect(rootEl || document.body, {
       skipCode: settings.ui.skipCode,
       skipSelectors: settings.ui.skipSelectors,
+      navMode: settings.ui.navMode,
     });
     const out = [];
     for (const item of raw) {
@@ -207,10 +208,15 @@
       UI.toast(res.fallbackNotice, 5000);
     }
     const results = res.results || [];
+    const replaceNav = settings.ui.navMode === 'replace';
     for (let i = 0; i < items.length; i++) {
       const out = (results[i] || '').trim();
       if (out) {
-        R.set(items[i].el, out, { srcText: items[i].text, lang: settings.languages.target });
+        R.set(items[i].el, out, {
+          srcText: items[i].text,
+          lang: settings.languages.target,
+          replace: !!(replaceNav && items[i].nav),
+        });
       } else {
         R.error(items[i].el, '未返回译文');
       }

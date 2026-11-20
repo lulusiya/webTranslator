@@ -92,6 +92,7 @@
       selectionPopup: true,
       hoverTranslate: false,
       skipCode: true,
+      navMode: 'skip', // skip | append | replace —— 侧边目录/导航栏怎么处理
       skipSelectors: '', // 逗号/换行分隔的 CSS 选择器
       toolbarPosition: 'right-bottom',
     },
