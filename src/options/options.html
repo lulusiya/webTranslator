@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gorgonian 翻译 · 设置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side">
+        <div class="brand">
+          <div class="logo">译</div>
+          <div>
+            <div class="brand-name">Gorgonian 翻译</div>
+            <div class="brand-sub">用自己的 API 翻网页</div>
+          </div>
+        </div>
+        <nav id="nav">
+          <a href="#providers" data-tab="providers">翻译服务</a>
+          <a href="#general" data-tab="general">通用设置</a>
+          <a href="#display" data-tab="display">显示与外观</a>
+          <a href="#prompt" data-tab="prompt">提示词与术语</a>
+          <a href="#sites" data-tab="sites">站点规则</a>
+          <a href="#about" data-tab="about">数据与关于</a>
+        </nav>
+        <div class="side-foot">
+          <span id="save-state">已保存</span>
+        </div>
+      </aside>
+      <main class="main">
+        <div id="view"></div>
+      </main>
+    </div>
+    <script src="../common/core.js"></script>
+    <script src="../common/settings.js"></script>
+    <script src="../common/prompt.js"></script>
+    <script src="../common/providers.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

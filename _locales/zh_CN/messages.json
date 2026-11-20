@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Gorgonian 翻译",
+    "description": "扩展名称"
+  },
+  "extDescription": {
+    "message": "沉浸式双语网页翻译。支持自定义 OpenAI 兼容接口、Claude、Gemini、DeepL、必应、Google 以及任意 HTTP 接口，用自己的 Key，按自己的成本翻译。",
+    "description": "扩展描述"
+  }
+}

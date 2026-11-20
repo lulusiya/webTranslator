@@ -1,0 +1,126 @@
+/* =========================================================================
+   Gorgonian Translate - 页面内译文样式
+   所有选择器都挂在 .tn-block / [data-tn-*] 上，尽量避免污染页面样式。
+   ========================================================================= */
+
+:root {
+  --tn-font-scale: 1;
+  --tn-border-w: 1px;
+  --tn-color-subtle: #5f6368;
+  --tn-color-blue: #0b57d0;
+  --tn-color-green: #1e7d4f;
+}
+
+.tn-block {
+  display: block;
+  box-sizing: border-box;
+  margin: 0.15em 0 0.5em !important;
+  padding: 0 !important;
+  border: 0;
+  font-family: inherit !important;
+  font-size: calc(1em * var(--tn-font-scale, 1)) !important;
+  font-style: inherit;
+  font-weight: inherit;
+  line-height: 1.65 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  text-indent: 0 !important;
+  text-align: inherit;
+  word-spacing: normal !important;
+  white-space: pre-wrap !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  color: inherit;
+  background: none !important;
+  direction: inherit;
+  unicode-bidi: isolate;
+}
+
+/* 分隔线 */
+html[data-tn-mode='bilingual'] .tn-block:not(.tn-inline) {
+  border-top-width: var(--tn-border-w, 1px) !important;
+  border-top-style: dashed !important;
+  border-top-color: rgba(128, 128, 128, 0.28) !important;
+  padding-top: 0.3em !important;
+}
+
+/* 颜色风格 */
+html[data-tn-color='subtle'] .tn-block {
+  color: var(--tn-color-subtle) !important;
+  opacity: 0.98;
+}
+html[data-tn-color='inherit'] .tn-block {
+  color: inherit !important;
+}
+html[data-tn-color='blue'] .tn-block {
+  color: var(--tn-color-blue) !important;
+}
+html[data-tn-color='green'] .tn-block {
+  color: var(--tn-color-green) !important;
+}
+html[data-tn-color='highlight'] .tn-block {
+  color: inherit !important;
+  background: rgba(255, 214, 0, 0.22) !important;
+  border-radius: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tn-color-subtle: #b6bcc6;
+    --tn-color-blue: #8ab4f8;
+    --tn-color-green: #81c995;
+  }
+}
+
+/* 行内段落（原文是行内元素时）译文也保持行内 */
+.tn-block.tn-inline {
+  display: inline !important;
+  margin: 0 0 0 0.25em !important;
+  border-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* 加载中：三个呼吸的点 */
+.tn-block.tn-loading {
+  color: var(--tn-color-subtle) !important;
+  opacity: 0.6;
+  min-height: 1em;
+  position: relative;
+  animation: tn-pulse 1.2s ease-in-out infinite;
+}
+.tn-block.tn-loading::after {
+  content: '···';
+  letter-spacing: 0.15em;
+  font-size: 0.9em;
+}
+@keyframes tn-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* 错误态 */
+.tn-block.tn-error {
+  color: #d93025 !important;
+  cursor: pointer;
+  font-size: 0.92em !important;
+  opacity: 1;
+  border-top-color: rgba(217, 48, 37, 0.35) !important;
+}
+.tn-block.tn-error:hover {
+  text-decoration: underline;
+}
+
+/* 仅显示译文模式：隐藏原文 */
+html[data-tn-mode='translationOnly'] .tn-orig {
+  display: none !important;
+}
+
+/* 原始内容包裹层不应该影响双语模式的排版 */
+html[data-tn-mode='bilingual'] .tn-orig {
+  display: contents !important;
+}

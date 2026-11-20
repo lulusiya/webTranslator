@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Gorgonian Translate",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Immersive bilingual web page translation with your own API key: OpenAI-compatible endpoints, Claude, Gemini, DeepL, Bing, Google and fully custom HTTP APIs.",
+    "description": "Extension description"
+  }
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>Gorgonian 翻译</title>
+  </head>
+  <body>
+    <header class="head">
+      <div class="brand">
+        <div class="logo">译</div>
+        <div class="brand-text">
+          <div class="name">Gorgonian 翻译</div>
+          <div class="host" id="host">—</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="open-options" title="打开设置">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10.6 3.09V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09c0 .68.4 1.24 1 1.51H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="body">
+      <button class="cta" id="toggle">
+        <span class="cta-label">翻译此页面</span>
+        <span class="cta-hint">Alt + A</span>
+      </button>
+
+      <div class="row">
+        <label class="lbl">显示方式</label>
+        <div class="seg" id="mode">
+          <button data-v="bilingual" class="on">双语对照</button>
+          <button data-v="translationOnly">仅显示译文</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="lbl" for="target">目标语言</label>
+        <select id="target"></select>
+      </div>
+
+      <div class="row">
+        <label class="lbl" for="provider">翻译服务</label>
+        <select id="provider"></select>
+      </div>
+
+      <div class="tip" id="tip" hidden></div>
+    </div>
+
+    <footer class="foot">
+      <div class="usage" id="usage">今日 0 字 · 0 次请求</div>
+      <div class="links">
+        <a href="#" id="open-options-2">翻译设置</a>
+        <span class="dot">·</span>
+        <a href="#" id="shortcuts">快捷键</a>
+      </div>
+    </footer>
+
+    <script src="../common/core.js"></script>
+    <script src="../common/settings.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
