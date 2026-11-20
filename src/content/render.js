@@ -70,7 +70,42 @@
       if (node.parentNode !== el || el.lastChild !== node) el.appendChild(node);
     } else if (el.nextElementSibling !== node) {
       el.after(node);
+      scheduleWidthCheck(rec);
     }
+  }
+
+  /* ------------------------------------------- 插入后的宽度兜底检查 */
+
+  const pendingCheck = new Set();
+  let checkFrame = 0;
+
+  function scheduleWidthCheck(rec) {
+    rec.wChecked = false;
+    pendingCheck.add(rec);
+    if (checkFrame) return;
+    if (typeof requestAnimationFrame !== 'function') return;
+    checkFrame = requestAnimationFrame(() => {
+      checkFrame = 0;
+      const recs = Array.from(pendingCheck);
+      pendingCheck.clear();
+      // 先读后写，只触发一次布局
+      const measured = [];
+      for (const r of recs) {
+        if (r.wChecked || !r.node || !r.node.isConnected) continue;
+        r.wChecked = true;
+        if (W.isInline(r.el)) continue;
+        const nw = r.node.getBoundingClientRect().width;
+        const ew = r.el.getBoundingClientRect().width;
+        if (nw > 0 && ew > 40 && nw < ew * 0.5) measured.push(r);
+      }
+      for (const r of measured) {
+        const d = W.displayOf(r.el);
+        // 段落后面的译文被布局挤成了窄列（flex/grid 自动分配），改插到段落内部
+        if (d !== 'flex' && d !== 'grid' && d !== 'inline-flex' && d !== 'inline-grid') {
+          r.el.appendChild(r.node);
+        }
+      }
+    });
   }
 
   /** 让某个元素显示加载占位 */
@@ -162,7 +197,10 @@
   R.setMode = function (next) {
     mode = next === 'translationOnly' ? 'translationOnly' : 'bilingual';
     document.documentElement.setAttribute('data-tn-mode', mode);
-    for (const rec of records.values()) place(rec);
+    for (const rec of records.values()) {
+      rec.wChecked = true; // 切模式时重排，不再做宽度兜底
+      place(rec);
+    }
   };
   R.getMode = () => mode;
 

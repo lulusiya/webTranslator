@@ -133,6 +133,7 @@
 
     const start = root && root.nodeType === 1 ? root : document.body;
     if (!start) return out;
+    W.resetDisplayCache();
     if (start === document.body || start === document.documentElement) {
       for (const child of start.children) visit(child);
     } else {
@@ -206,11 +207,46 @@
     return null;
   };
 
-  /** 插入译文时放在元素内部还是后面 */
+  /**
+   * 插入译文时放在元素内部还是后面。
+   *
+   * 关键在于父级布局：如果父元素是 flex / grid 容器，把译文插成兄弟节点会被当成一个新的
+   * flex/grid 子项，宽高由布局算法分配（比如 12 栅格的页面里只分到 1 格 ≈100px，中文就被
+   * 挤成一列）。这种情况下必须插到「段落元素内部」，让它跟着段落本身的宽度走。
+   */
   W.insertInside = function (el) {
     if (CONTAINER_TAGS.has(el.tagName)) return true;
-    if (INLINE_TAGS.has(el.tagName)) return true;
+    // 元素自己就是 flex/grid 容器：插进去会变成一个布局子项，只能放在后面
+    const selfDisplay = W.displayOf(el);
+    if (selfDisplay === 'flex' || selfDisplay === 'grid' || selfDisplay === 'inline-flex' || selfDisplay === 'inline-grid') {
+      return false;
+    }
+    const parent = el.parentElement;
+    if (parent) {
+      const pd = W.displayOf(parent);
+      if (pd === 'flex' || pd === 'grid' || pd === 'inline-flex' || pd === 'inline-grid') return true;
+    }
+    // 行内元素：译文作为兄弟节点跟在后面（插进去会继承链接下划线等样式）
     return false;
+  };
+
+  /** 带缓存的 display 查询（一次翻译里同一元素只查一次） */
+  let displayCache = new Map();
+  W.displayOf = function (el) {
+    if (!el || el.nodeType !== 1) return '';
+    const hit = displayCache.get(el);
+    if (hit !== undefined) return hit;
+    let d = '';
+    try {
+      d = (getComputedStyle(el).display || '').toLowerCase();
+    } catch (e) {
+      d = '';
+    }
+    displayCache.set(el, d);
+    return d;
+  };
+  W.resetDisplayCache = function () {
+    displayCache = new Map();
   };
 
   W.isInline = function (el) {

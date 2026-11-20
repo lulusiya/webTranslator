@@ -26,10 +26,12 @@
   text-transform: none !important;
   text-indent: 0 !important;
   text-align: inherit;
+  text-decoration: none !important;
   word-spacing: normal !important;
   white-space: pre-wrap !important;
   word-break: break-word;
   overflow-wrap: anywhere;
+  max-width: 100%;
   color: inherit;
   background: none !important;
   direction: inherit;
