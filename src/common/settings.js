@@ -74,6 +74,7 @@
       cacheEnabled: true,
       cacheTTLDays: 30,
       skipSameLang: true,
+      lazy: false, // true = 只翻译滚动到视口附近的段落
     },
 
     prompt: {
@@ -90,8 +91,10 @@
     ui: {
       floatingBall: true,
       selectionPopup: true,
+      selectionMode: 'inline', // inline = 直接插进页面；panel = 悬浮面板
       hoverTranslate: false,
       skipCode: true,
+      scope: 'auto', // auto = 自动只翻正文；page = 整页
       navMode: 'skip', // skip | append | replace —— 侧边目录/导航栏怎么处理
       skipSelectors: '', // 逗号/换行分隔的 CSS 选择器
       toolbarPosition: 'right-bottom',

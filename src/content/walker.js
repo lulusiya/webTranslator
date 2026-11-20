@@ -52,6 +52,91 @@
       });
   }
 
+  /* ------------------------------------------------------- 正文范围识别 */
+
+  const CONTENT_SELECTORS = [
+    'article',
+    'main',
+    '[role="main"]',
+    '[itemprop="articleBody"]',
+    '.markdown-body',
+    '.prose',
+    '.post-content',
+    '.article-content',
+    '.entry-content',
+  ];
+
+  // 广告 / Cookie / 订阅框之类的内容容器
+  const AD_RE = /(^|[\s_-])(ad|ads|advert|advertisement|sponsor|sponsored|cookie|consent|gdpr|newsletter|subscribe|subscription)([\s_-]|$)/i;
+
+  let cachedContentRoot = null;
+
+  /** 粗略估算元素的正文量（不触发布局，只用文本长度） */
+  function textLen(el) {
+    if (!el) return 0;
+    let n = 0;
+    const nodes = el.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,td,blockquote,pre,dd,figcaption');
+    for (const p of nodes) n += (p.textContent || '').length;
+    if (!n) n = (el.textContent || '').length;
+    return n;
+  }
+
+  /** 找出正文容器；找不到（或正文占比太小）返回 null */
+  W.findContentRoot = function (force) {
+    if (!force && cachedContentRoot && cachedContentRoot.isConnected) return cachedContentRoot;
+    let best = null;
+    let bestLen = 0;
+    // 按「越具体越优先」的顺序找：有名副其实的 article 就用它，不再看 main
+    for (const sel of CONTENT_SELECTORS) {
+      let nodes;
+      try {
+        nodes = document.querySelectorAll(sel);
+      } catch (e) {
+        continue;
+      }
+      let selBest = null;
+      let selLen = 0;
+      for (const el of nodes) {
+        if (isOurNode(el)) continue;
+        const len = textLen(el);
+        if (len > selLen) {
+          selBest = el;
+          selLen = len;
+        }
+      }
+      if (selBest && selLen >= 400) {
+        best = selBest;
+        bestLen = selLen;
+        break;
+      }
+    }
+    const bodyLen = textLen(document.body) || 1;
+    cachedContentRoot = best && bestLen >= 400 && bestLen >= bodyLen * 0.2 ? best : null;
+    return cachedContentRoot;
+  };
+
+  W.resetContentRoot = function () {
+    cachedContentRoot = null;
+  };
+
+  /** 是否处于正文容器内部（正文里的 header/footer 是标题要用） */
+  function insideContent(el) {
+    if (cachedContentRoot && cachedContentRoot.contains && cachedContentRoot.contains(el)) return true;
+    try {
+      return !!el.closest('article, main, [role="main"], [itemprop="articleBody"]');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isAdChrome(el) {
+    const cls = typeof el.className === 'string' ? el.className : '';
+    const id = el.id || '';
+    const label = (id + ' ' + cls).trim();
+    if (!label) return false;
+    return AD_RE.test(label);
+  }
+
   /**
    * 抽取候选段落。
    * @param {Element} root
@@ -62,6 +147,7 @@
     const out = [];
     const skipCode = opts.skipCode !== false;
     const navMode = opts.navMode || 'skip';
+    const scope = opts.scope || 'auto';
     const selectors = parseSelectors(opts.skipSelectors);
 
     const shouldSkip = (el) => {
@@ -75,6 +161,10 @@
       if (el.getAttribute('aria-hidden') === 'true') return true;
       if (el.hasAttribute('hidden')) return true;
       if (el.isContentEditable) return true;
+      // 页面级的页头/页脚/侧栏（正文容器内部的 header/footer 是标题，要保留）
+      if ((tag === 'HEADER' || tag === 'FOOTER' || tag === 'ASIDE') && !insideContent(el)) return true;
+      // 广告 / Cookie / 订阅框之类
+      if (isAdChrome(el)) return true;
       if (selectors.length) {
         for (const sel of selectors) {
           try {
@@ -160,10 +250,16 @@
     const start = root && root.nodeType === 1 ? root : document.body;
     if (!start) return out;
     W.resetDisplayCache();
-    if (start === document.body || start === document.documentElement) {
-      for (const child of start.children) visit(child);
+    let visitRoot = start;
+    // 整页翻译时自动收窄到正文容器（article / main），把导航、页脚、侧栏排除在外
+    if (scope === 'auto' && (start === document.body || start === document.documentElement)) {
+      const contentRoot = W.findContentRoot();
+      if (contentRoot) visitRoot = contentRoot;
+    }
+    if (visitRoot === document.body || visitRoot === document.documentElement) {
+      for (const child of visitRoot.children) visit(child, false);
     } else {
-      visit(start);
+      visit(visitRoot, false);
     }
     return out;
   };

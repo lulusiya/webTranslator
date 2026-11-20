@@ -118,6 +118,7 @@
       skipCode: settings.ui.skipCode,
       skipSelectors: settings.ui.skipSelectors,
       navMode: settings.ui.navMode,
+      scope: settings.ui.scope,
     });
     const out = [];
     for (const item of raw) {
@@ -137,6 +138,52 @@
     for (const it of items) state.pending.push(it);
     state.total += items.length;
     runQueue();
+  }
+
+  /* ------------------------------------- 懒翻译：只翻滚动到视口附近的段落 */
+
+  let lazyObserver = null;
+  const lazyItems = new Map();
+
+  function observeLazy(items) {
+    if (typeof IntersectionObserver !== 'function') {
+      pushQueue(items);
+      return;
+    }
+    if (!lazyObserver) {
+      lazyObserver = new IntersectionObserver(
+        (entries) => {
+          const batch = [];
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const it = lazyItems.get(e.target);
+            if (!it) continue;
+            lazyItems.delete(e.target);
+            lazyObserver.unobserve(e.target);
+            batch.push(it);
+          }
+          if (batch.length && state.active) pushQueue(batch);
+        },
+        { rootMargin: '600px 0px 600px 0px' }
+      );
+    }
+    for (const it of items) {
+      if (lazyItems.has(it.el)) continue;
+      lazyItems.set(it.el, it);
+      lazyObserver.observe(it.el);
+    }
+  }
+
+  function stopLazy() {
+    if (lazyObserver) lazyObserver.disconnect();
+    lazyItems.clear();
+  }
+
+  /** 新段落往哪里去：懒模式注册观察器，普通模式直接排队 */
+  function dispatch(items) {
+    if (!items || !items.length) return;
+    if (settings.engine.lazy) observeLazy(items);
+    else pushQueue(items);
   }
 
   function chunk(arr, size) {
@@ -244,6 +291,11 @@
       return;
     }
     // 视口附近的先翻（用户正在看的内容优先出结果）
+    startObserver();
+    if (settings.engine.lazy) {
+      observeLazy(items);
+      return;
+    }
     const vh = window.innerHeight * 1.5;
     const near = [];
     const far = [];
@@ -252,7 +304,6 @@
       if (r.top < vh && r.bottom > -vh) near.push(it);
       else far.push(it);
     }
-    startObserver();
     pushQueue(near.concat(far));
   }
 
@@ -266,6 +317,8 @@
     state.total = 0;
     state.done = 0;
     state.lastProviderNotice = '';
+    stopLazy();
+    W.resetContentRoot();
     R.clear();
     UI.setActive(false);
     if (!opts.silent) UI.toast('已还原原文');
@@ -305,7 +358,7 @@
       state.scanTimer = setTimeout(() => {
         if (!state.active) return;
         const items = collectCandidates(document.body);
-        if (items.length) pushQueue(items);
+        if (items.length) dispatch(items);
       }, 700);
     });
     state.observer.observe(document.body, { childList: true, subtree: true });
@@ -342,6 +395,75 @@
       } catch (e) {}
       state.streamPort = null;
     }
+  }
+
+  /** 找到适合插入译文的锚点元素（选区所在的段落块） */
+  function pickAnchor(range) {
+    let node = null;
+    if (range) node = range.endContainer;
+    if (!node) {
+      const sel = window.getSelection();
+      node = sel && sel.anchorNode;
+    }
+    let el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    if (!el) return null;
+    const para = W.closestParagraph(el);
+    if (para) return para;
+    let cur = el;
+    for (let i = 0; i < 8 && cur && cur !== document.body; i++) {
+      const d = W.displayOf(cur);
+      if (d && d.indexOf('inline') !== 0 && d !== 'contents') return cur;
+      cur = cur.parentElement;
+    }
+    return el === document.body ? null : el;
+  }
+
+  /** 划词翻译：直接把译文插进页面（默认行为，不弹面板） */
+  async function inlineSelectionFlow(text) {
+    const sel = window.getSelection();
+    let range = null;
+    try {
+      if (sel && sel.rangeCount) range = sel.getRangeAt(0);
+    } catch (e) {}
+    const anchor = pickAnchor(range);
+    if (!anchor) {
+      UI.toast('找不到插入位置，试试选中整段文字');
+      return;
+    }
+    const rec = R.addBlock(anchor, '', {
+      lang: settings.languages.target,
+      title: '划词翻译 · 点击移除',
+      onClick: (r) => R.removeBlock(r),
+    });
+    UI.setBusy(true);
+    try {
+      const res = await sendMessage({
+        type: 'tn:translate',
+        texts: [text],
+        from: settings.languages.source,
+        to: settings.languages.target,
+      });
+      UI.setBusy(false);
+      if (res && res.ok && res.results && res.results[0]) {
+        R.updateBlock(rec, res.results[0], { title: '划词翻译 · 点击移除' });
+      } else {
+        const msg = (res && (res.error || (res.errors && res.errors[0]))) || '未知错误';
+        R.updateBlock(rec, '翻译失败：' + msg, { error: true, title: '点击移除' });
+      }
+    } catch (e) {
+      UI.setBusy(false);
+      R.updateBlock(rec, '翻译失败：' + (e.message || e), { error: true, title: '点击移除' });
+    }
+  }
+
+  /** 划词/右键/快捷键统一入口 */
+  function handleSelection(text, rect) {
+    if (!text) {
+      UI.toast('请先选中要翻译的文字');
+      return;
+    }
+    if (settings.ui.selectionMode === 'panel') translateSelectionFlow(text, rect);
+    else inlineSelectionFlow(text);
   }
 
   function translateSelectionFlow(text, rect) {
@@ -432,7 +554,7 @@
           return;
         }
         const rect = sel.rect || { top: e.clientY, bottom: e.clientY, left: e.clientX, right: e.clientX };
-        UI.showBubble(rect, () => translateSelectionFlow(sel.text, sel.rect));
+        UI.showBubble(rect, () => handleSelection(sel.text, sel.rect));
       }, 10);
     },
     true
@@ -494,7 +616,7 @@
         const sel = currentSelection();
         const text = (msg.text || (sel && sel.text) || '').trim();
         if (text) {
-          translateSelectionFlow(text, (sel && sel.rect) || null);
+          handleSelection(text, (sel && sel.rect) || null);
           sendResponse({ ok: true });
         } else {
           UI.toast('请先选中要翻译的文字');

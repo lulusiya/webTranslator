@@ -233,6 +233,10 @@
             hint: '免费/低配 Key 建议 1~2，避免 429。',
           })}
           ${wrapField('失败重试次数', input('engine.retries', e.retries, { type: 'number' }))}
+          <div class="field full">${checkbox('engine.lazy', e.lazy, '只翻译滚动到的区域（懒加载）')}</div>
+          <div class="field full">
+            <div class="hint">开启后只翻当前屏幕附近的内容，往下滚动才继续翻，能大幅减少不必要的 token 消耗；关闭则是打开就翻译整页。</div>
+          </div>
           <div class="field full">${checkbox('engine.skipSameLang', e.skipSameLang, '跳过已经是目标语言的段落')}</div>
         </div>
       </div>
@@ -301,6 +305,14 @@
             { value: 'left-top', label: '左上角' },
           ]))}
           <div class="field full">${checkbox('ui.selectionPopup', ui.selectionPopup, '选中文字时显示翻译小气泡')}</div>
+          ${wrapField(
+            '划词翻译方式',
+            select('ui.selectionMode', ui.selectionMode, [
+              { value: 'inline', label: '直接插入页面（推荐）' },
+              { value: 'panel', label: '悬浮面板（流式输出）' },
+            ]),
+            { hint: '内嵌模式会在选中内容所属段落后面追加一段译文，点一下译文即可移除。' }
+          )}
           <div class="field full">${checkbox('ui.hoverTranslate', ui.hoverTranslate, '鼠标悬停时翻译该段落（不翻译整页）')}</div>
         </div>
       </div>
@@ -309,6 +321,14 @@
         <h2>跳过规则</h2>
         <div class="grid">
           <div class="field full">${checkbox('ui.skipCode', ui.skipCode, '不翻译代码块（代码/命令行）')}</div>
+          ${wrapField(
+            '翻译范围',
+            select('ui.scope', ui.scope, [
+              { value: 'auto', label: '只翻正文（自动识别 article / main）' },
+              { value: 'page', label: '整页（含页头页脚）' },
+            ]),
+            { hint: '自动模式会排除页面级 header / footer / aside，以及广告、Cookie、订阅框这类容器。' }
+          )}
           ${wrapField('侧边目录 / 导航栏', select('ui.navMode', ui.navMode, [
             { value: 'skip', label: '不翻译（推荐，避免条目变两行）' },
             { value: 'append', label: '追加译文（保留原文）' },

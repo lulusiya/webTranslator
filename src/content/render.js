@@ -176,6 +176,57 @@
     return records.get(el);
   };
 
+  /* -------------------------------------- 划词翻译：独立插入的译文块 */
+
+  let standaloneSeq = 0;
+
+  /**
+   * 在锚点元素后面（或内部）直接插一块译文，不影响已有的段落译文记录。
+   * @returns {object} rec，用 R.updateBlock / R.removeBlock 操作
+   */
+  R.addBlock = function (anchorEl, text, opts = {}) {
+    const inline = W.isInline(anchorEl);
+    const node = document.createElement(inline ? 'span' : 'div');
+    node.className = 'tn-block tn-sel' + (inline ? ' tn-inline' : '');
+    node.setAttribute('data-tn-block', '1');
+    node.setAttribute('translate', 'no');
+    node.setAttribute('lang', opts.lang || '');
+    node.textContent = text || '\u200b';
+    if (!text) node.classList.add('tn-loading');
+    if (opts.title) node.title = opts.title;
+    const existing = records.get(anchorEl);
+    const anchorNode = existing && existing.node && existing.node.parentNode ? existing.node : null;
+    if (inline || W.insertInside(anchorEl)) anchorEl.appendChild(node);
+    else if (anchorNode) anchorNode.after(node); // 已有译文时排在它后面，不把原译撵走
+    else anchorEl.after(node);
+    const rec = { standalone: true, el: anchorEl, node, text: text || '' };
+    records.set('s' + ++standaloneSeq, rec);
+    if (typeof opts.onClick === 'function') {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        opts.onClick(rec);
+      });
+    }
+    return rec;
+  };
+
+  R.updateBlock = function (rec, text, opts = {}) {
+    if (!rec || !rec.node) return;
+    rec.text = text || '';
+    rec.node.classList.remove('tn-loading');
+    rec.node.classList.toggle('tn-error', !!opts.error);
+    rec.node.textContent = text || '';
+    if (opts.title) rec.node.title = opts.title;
+  };
+
+  R.removeBlock = function (rec) {
+    if (!rec) return;
+    if (rec.node && rec.node.parentNode) rec.node.remove();
+    for (const [k, v] of Array.from(records.entries())) {
+      if (v === rec) records.delete(k);
+    }
+  };
+
   R.has = function (el) {
     return records.has(el);
   };
@@ -193,7 +244,15 @@
   };
 
   R.clear = function () {
-    for (const el of Array.from(records.keys())) R.remove(el);
+    for (const [key, rec] of Array.from(records.entries())) {
+      if (typeof key === 'string') {
+        // 划词翻译插入的独立块
+        if (rec.node && rec.node.parentNode) rec.node.remove();
+        records.delete(key);
+        continue;
+      }
+      R.remove(key);
+    }
     records.clear();
   };
 
@@ -205,6 +264,7 @@
     mode = next === 'translationOnly' ? 'translationOnly' : 'bilingual';
     document.documentElement.setAttribute('data-tn-mode', mode);
     for (const rec of records.values()) {
+      if (rec.standalone) continue; // 划词插入的块不动
       rec.wChecked = true; // 切模式时重排，不再做宽度兜底
       place(rec);
     }
