@@ -2,17 +2,18 @@
 
 一个可以自己配 API 的网页翻译扩展：看英文页面时原文下面直接跟着译文，选中一段话也能就地插一条翻译。
 
-## 为什么写这个
+![演示](docs/demo.gif)
 
-沉浸式翻译我用得挺多，但它自带的 AI 翻译要充值买它的额度。我自己有 DeepSeek 和 OpenAI 的 key，明明可以直接用，所以就有了这个扩展——翻译服务完全由你指定，接口地址、模型、key 都填自己的，钱花在自己的账号上。
+> 动图是扩展的真实运行效果，页面用的是 Anthropic 的 [Interpretability](https://www.anthropic.com/research/team/interpretability)。为了不消耗 API 额度，演示里的译文由本地 mock 接口提供，原文和译文词表在 `tools/demo-translations.json`。
 
-顺带把我在使用时比较在意的几件事做了进去：
+## 能做什么
 
-- 整页翻译只翻正文。导航栏、页脚、广告、订阅框这些不碰，省钱也不添乱。
-- 段落级批量请求 + 本地缓存。同一段文字只翻一次，刷新页面、来回切换都不再花钱。
-- 划词翻译直接插进页面，不弹面板挡视线。
-- 目录栏这种窄地方默认不翻；也可以设成只显示译文，条目高度不变。
-- 插译文前会看父级布局，遇到 grid / flex 的页面不会把译文挤成一条竖列。
+- 双语对照翻译整页，也可以切成「只显示译文」
+- 只翻正文：自动找 `article` / `main` 之类的容器，导航、页脚、广告、订阅框不碰
+- 段落级批量请求 + 本地缓存，同一段文字只翻一次
+- 划词翻译直接插进页面，不弹面板；点一下译文就能删掉
+- 目录栏这类窄地方默认不翻，也可以设成只显示译文
+- 插译文前看父级布局，grid / flex 页面上不会被挤成一列
 
 ## 装上去
 
@@ -129,6 +130,7 @@ key 不对，或者 Base URL 和 key 不是同一家的。注意有些中转站�
 manifest.json          MV3 清单
 _locales/              扩展名与描述的多语言
 icons/                 图标（tools/make-icons.mjs 生成）
+docs/demo.gif          演示动图（tools/make-demo.mjs 录制）
 src/
   common/
     core.js            消息类型、语言表、哈希、并发控制等工具
@@ -148,6 +150,8 @@ src/
   options/             设置页
 tests/                 测试脚本
 tools/make-icons.mjs   图标生成
+tools/make-demo.mjs    演示动图录制脚本
+tools/demo-translations.json  演示用的译文词表
 ```
 
 ### 加一个翻译服务
@@ -185,6 +189,12 @@ set CHROME_PATH=D:\Program Files\Google\Chrome\Application\chrome.exe
 ```bash
 npm run icons                  # 输出 icons/16|32|48|128.png
 npm run icons -- --preview     # 顺便在终端打印 ASCII 预览，方便调小尺寸辨识度
+```
+
+重新录制演示动图（需要能访问那个页面，会启动 Chrome、本地 mock 接口，不会花任何额度）：
+
+```bash
+npm run demo
 ```
 
 ## License

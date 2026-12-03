@@ -1,0 +1,52 @@
+[
+  {
+    "match": "studies how large language models work internally",
+    "zh": "研究大语言模型内部是如何运作的，以此作为 AI 安全研究的基础。我们想弄清神经网络内部到底发生了什么，从而更放心地信任我们构建的模型。"
+  },
+  { "match": "Team blog", "zh": "团队博客" },
+  { "match": "Visit", "zh": "访问" },
+  { "match": "Safety through understanding", "zh": "通过理解来保障安全" },
+  {
+    "match": "hard to reason about the safety of neural networks",
+    "zh": "如果不知道神经网络内部在发生什么，就很难判断它是否安全。我们的目标是把大语言模型的行为解释清楚，并用这种理解去发现那些从外部看不出来的问题——比如模型说出的推理过程和它实际在做的事情并不一致。"
+  },
+  { "match": "An evolving approach", "zh": "不断演进的方法" },
+  {
+    "match": "Our early work focused on mapping the internal mechanisms",
+    "zh": "早期的工作主要是绘制 AI 模型的内部机制。现在我们越来越多地把方法用到真实模型上，去理解它们如何思考、为什么会这样表现。我们开发了一些技术，能用平实的语言解读模型的内部运作，于是发现不安全的行为或不诚实的推理变得更容易，也更容易提前设防。"
+  },
+  { "match": "Interpretability", "zh": "可解释性" },
+  {
+    "match": "Natural Language Autoencoders",
+    "zh": "自然语言自编码器：把 Claude 的想法变成文字"
+  },
+  {
+    "match": "AI models like Claude talk in words but think in numbers",
+    "zh": "像 Claude 这样的模型用文字表达，却用数字思考。在这项研究里，我们训练 Claude 把自己的想法翻译成人类可读的文字。"
+  },
+  { "match": "Read more", "zh": "阅读全文" },
+  { "match": "ARTICLES", "zh": "文章" },
+  { "match": "A global workspace in language models", "zh": "语言模型中的全局工作空间" },
+  { "match": "Emotion concepts and their function", "zh": "情绪概念在大语言模型中的作用" },
+  { "match": "tool for AI: Finding behavioral differences", "zh": "面向 AI 的 diff 工具：找出新模型之间的行为差异" },
+  { "match": "The assistant axis", "zh": "助手轴：定位并稳定大语言模型的性格" },
+  { "match": "Signs of introspection", "zh": "大语言模型中的内省迹象" },
+  { "match": "Persona vectors", "zh": "人格向量：监测与控制语言模型中的性格特征" },
+  { "match": "Open-sourcing circuit tracing tools", "zh": "开源电路追踪工具" },
+  { "match": "Tracing the thoughts of a large language model", "zh": "追踪大语言模型的想法" },
+  { "match": "Auditing language models for hidden objectives", "zh": "审计大语言模型中的隐藏目标" },
+  { "match": "Insights on crosscoder model diffing", "zh": "跨编码器模型差异比较的几点发现" },
+  { "match": "Evaluating feature steering", "zh": "评测特征引导：缓解社会偏见的案例研究" },
+  { "match": "Using dictionary learning features", "zh": "把字典学习得到的特征当作分类器" },
+  { "match": "Circuits Updates", "zh": "电路研究进展" },
+  { "match": "Explore work from other teams", "zh": "看看其他团队的工作" },
+  {
+    "match": "The engineering challenges of scaling interpretability",
+    "zh": "把可解释性研究规模化的工程挑战"
+  },
+  { "match": "Golden Gate Claude", "zh": "金门大桥 Claude" },
+  { "match": "Mapping the mind of a large language model", "zh": "绘制大语言模型的心智地图" },
+  { "match": "Simple probes can catch sleeper agents", "zh": "简单的探针就能抓出潜伏特工" },
+  { "match": "Reflections on qualitative research", "zh": "关于定性研究的几点反思" },
+  { "match": "Towards monosemanticity", "zh": "走向单义性：用字典学习分解语言模型" }
+]

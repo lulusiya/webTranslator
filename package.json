@@ -6,11 +6,14 @@
   "license": "MIT",
   "scripts": {
     "icons": "node tools/make-icons.mjs",
+    "demo": "node tools/make-demo.mjs",
     "test": "node tests/test-prompt.cjs && node tests/test-dom.cjs && node tests/test-providers.cjs && node tests/test-scope.cjs",
     "test:chrome": "node tests/test-layout.cjs && node tests/test-nav.cjs && node tests/test-lazy.cjs && node tests/test-cache.cjs && node tests/test-e2e.cjs",
     "test:all": "npm test && npm run test:chrome"
   },
   "devDependencies": {
+    "gifenc": "^1.0.3",
+    "jpeg-js": "^0.4.4",
     "jsdom": "^29.1.1",
     "puppeteer-core": "^25.18.1"
   }
