@@ -1,0 +1,17 @@
+{
+  "name": "mytranslate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MyTranslate —— 可以自己配 API 的沉浸式网页翻译扩展",
+  "license": "MIT",
+  "scripts": {
+    "icons": "node tools/make-icons.mjs",
+    "test": "node tests/test-prompt.cjs && node tests/test-dom.cjs && node tests/test-providers.cjs && node tests/test-scope.cjs",
+    "test:chrome": "node tests/test-layout.cjs && node tests/test-nav.cjs && node tests/test-lazy.cjs && node tests/test-cache.cjs && node tests/test-e2e.cjs",
+    "test:all": "npm test && npm run test:chrome"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "puppeteer-core": "^25.18.1"
+  }
+}
